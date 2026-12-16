@@ -42,6 +42,9 @@ next-env.d.ts
 
 # Terraform local files
 terraform/.terraform*
+# Tracked: pins providers by hash and the Terraform version (SYS-742).
+!terraform/.terraform.lock.hcl
+!terraform/.terraform-version
 terraform/*.tfstate
 terraform/*.tfvars
 terraform/terraform*

@@ -3,15 +3,29 @@ name: Terraform
 on:
     push:
         branches: [main]
+        # App-only pushes (Renovate bumps of the site's dependencies) don't ask
+        # for an approval: only changes to the Terraform or this workflow do.
+        paths:
+            - terraform/**
+            - .github/workflows/terraform.yml
 
 permissions:
     contents: read
+    # GitHub OIDC token, exchanged for the Azure identity that reads and writes
+    # state (SYS-742). No stored Azure credential is used for state.
+    id-token: write
 
 env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
-    TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
+    # State is in Azure blob storage, created by tf-azure-bootstrap. Not
+    # secrets: which tenant and subscription, and (per job below) which app
+    # registration to sign in as. The OIDC token is what authenticates. The
+    # providers in terraform/providers.tf set use_oidc = false: they sign in
+    # with the service principal from 1Password, not with this.
+    ARM_USE_OIDC: "true"
+    ARM_TENANT_ID: "6a192374-f4a3-4ab8-bcaf-7053c1f64ce9"
+    ARM_SUBSCRIPTION_ID: "164b8c25-f844-4838-82c4-32d17635dcf0"
     TF_PLUGIN_CACHE_DIR: .terraform.d/plugin-cache
 
     TF_VAR_github_repository: '"${{ github.repository }}"'
@@ -20,8 +34,19 @@ env:
     TF_VAR_github_sha: '"${{ github.sha }}"'
 
 jobs:
-    terraform:
+    # Every apply waits for a manual approval (the `production` environment
+    # below). This job runs first, so whoever approves can read the plan in this
+    # run's summary. It signs in as the read-only plan identity, which
+    # tf-azure-bootstrap trusts for pushes to main (plan_on_main), so it can't
+    # change state. It plans only what is on main; no pull request runs it, so
+    # no branch can reach the 1Password token this job reads.
+    plan:
         runs-on: ubuntu-latest
+        env:
+            ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+            # Taking the state lock is a write to the blob, which this identity
+            # can't do.
+            TF_CLI_ARGS_plan: -lock=false
 
         steps:
             - name: Checkout
@@ -39,7 +64,6 @@ jobs:
                       tf-plugins-${{ runner.os }}-
 
             - name: Load secrets from 1Password and export to environment
-              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
               uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5
               with:
                   export-env: true
@@ -50,19 +74,54 @@ jobs:
                   TF_VAR_azure_client_id: "op://next-www-toastboy/Terraform/username"
                   TF_VAR_azure_client_secret: "op://next-www-toastboy/Terraform/credential"
 
-            - name: Terraform Plan (Internal PRs)
-              if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork }}
-              uses: dflook/terraform-plan@a96e6b967241380e532d9059f275b87a1a4060cb # v3
+            - name: Terraform Plan
+              uses: dflook/terraform-plan@1e2a8dd8248b37bf7464e972667d3df2e330ab96 # v3
               with:
                   path: terraform
-                  workspace: next-www-toastboy
+
+    # The OIDC subject for the apply identity is this environment, so only this
+    # job can obtain a token that writes state. The environment is limited to
+    # main and requires approval: read the plan above, then approve. This
+    # applies what Terraform plans when it runs, which is the same unless
+    # something changed in between.
+    apply:
+        needs: plan
+        runs-on: ubuntu-latest
+        environment: production
+        env:
+            ARM_CLIENT_ID: ${{ vars.AZURE_APPLY_CLIENT_ID }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - name: Ensure TF plugin cache dir exists
+              run: mkdir -p .terraform.d/plugin-cache
+
+            - name: Cache Terraform plugin dir
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              with:
+                  path: .terraform.d/plugin-cache
+                  key: tf-plugins-${{ runner.os }}-${{ hashFiles('**/.terraform.lock.hcl') }}
+                  restore-keys: |
+                      tf-plugins-${{ runner.os }}-
+
+            - name: Load secrets from 1Password and export to environment
+              uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5
+              with:
+                  export-env: true
+              env:
+                  OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+                  TF_VAR_azure_tenant_id: "op://next-www-toastboy/Terraform/tenant id"
+                  TF_VAR_azure_subscription_id: "op://next-www-toastboy/Terraform/subscription id"
+                  TF_VAR_azure_client_id: "op://next-www-toastboy/Terraform/username"
+                  TF_VAR_azure_client_secret: "op://next-www-toastboy/Terraform/credential"
 
             - name: Terraform Apply (main)
               if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-              uses: dflook/terraform-apply@c2d5b9ce3fefcaefa4bbd484691457ad7842b4a3 # v3
+              uses: dflook/terraform-apply@68917ead2fe88dbcf5a7eb689e44f31e0bcbbff3 # v3
               with:
                   path: terraform
-                  workspace: next-www-toastboy
                   auto_approve: true
 
             - name: Get Terraform Outputs
@@ -71,7 +130,6 @@ jobs:
               uses: dflook/terraform-output@7a31b6d99dcf378eed851cb6728aeae6c80eed45 # v3
               with:
                   path: terraform
-                  workspace: next-www-toastboy
 
             - name: Install 1Password CLI
               if: github.event_name == 'push' && github.ref == 'refs/heads/main'

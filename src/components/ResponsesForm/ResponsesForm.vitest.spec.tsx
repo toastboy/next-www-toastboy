@@ -361,7 +361,7 @@ describe('Responses', () => {
 
         await user.click(select);
         await user.click(
-            await screen.findByRole('option', { name: 'Yes', hidden: true }),
+            await screen.findByRole('option', { name: 'Yes' }),
         );
 
         expect(select).toHaveValue('Yes');

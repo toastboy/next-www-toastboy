@@ -31,6 +31,7 @@ const testColorSchemeManager = {
  * using the app's actual theme (`@/theme`) so tests see the same
  * `theme.other.*` tokens and component defaults as production, rather than
  * Mantine's bare default theme.
+ * Uses Mantine's test environment for DOMs without layout or transitions.
  *
  * @param props - The component props
  * @param props.children - React nodes to be wrapped with Mantine provider
@@ -40,6 +41,7 @@ export const Wrapper = ({ children }: WrapperProps) => {
     return (
         <MantineProvider
             theme={theme}
+            env="test"
             colorSchemeManager={testColorSchemeManager}
             defaultColorScheme="light"
         >

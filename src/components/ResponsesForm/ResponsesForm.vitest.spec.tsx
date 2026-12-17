@@ -360,9 +360,7 @@ describe('Responses', () => {
         expect(select).toHaveValue('Yes');
 
         await user.click(select);
-        await user.click(
-            await screen.findByRole('option', { name: 'Yes' }),
-        );
+        await user.click(await screen.findByRole('option', { name: 'Yes' }));
 
         expect(select).toHaveValue('Yes');
         expect(

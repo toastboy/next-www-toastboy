@@ -1,0 +1,206 @@
+<pasted_content id="df21">
+❯ npm i
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: next-www-toastboy@undefined
+npm error Found: typescript@7.1.2
+npm error node_modules/typescript
+npm error   dev typescript@"^7.1.2" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer typescript@">=4.8.4 <6.1.0" from @typescript-eslint/parser@8.76.0
+npm error node_modules/@typescript-eslint/parser
+npm error   dev @typescript-eslint/parser@"^8.76.0" from the root project
+npm error   peer @typescript-eslint/parser@"^8.76.0" from @typescript-eslint/eslint-plugin@8.76.0
+npm error   node_modules/@typescript-eslint/eslint-plugin
+npm error     dev @typescript-eslint/eslint-plugin@"^8.76.0" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /Users/toastboy/.npm/_logs/2026-12-23T12_49_24_640Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /Users/toastboy/.npm/_logs/2026-12-23T12_49_24_640Z-debug-0.log
+</pasted_content id="df21">
+
+ Hasn't typescript/eslint been replaced with something else?
+
+---
+
+No I mean there's a community alternative, isn't there/
+
+---
+
+Do I still need msw? 
+
+<pasted_content id="df21">
+    /Volumes/Development/next-www-toastboy  on   main !2 ──────────────────────────────────────────────────────────────── at 12:53:38  
+❯ npm i                                    
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: next-www-toastboy@undefined
+npm error Found: msw@3.0.12
+npm error node_modules/msw
+npm error   dev msw@"^3.0.12" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer msw@"^2.0.0" from msw-storybook-addon@3.0.4
+npm error node_modules/msw-storybook-addon
+npm error   dev msw-storybook-addon@"^3.0.4" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /Users/toastboy/.npm/_logs/2026-12-23T12_54_03_104Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /Users/toastboy/.npm/_logs/2026-12-23T12_54_03_104Z-debug-0.log
+</pasted_content id="df21">
+
+---
+
+That must mean that the tests are uneven in how they mock calls like this, since the whole point of dependency injection is so tests can pass in their mocks. Let's remove msw and do all testing the same way, assuming I'm right.
+
+---
+
+<pasted_content id="df21">
+    /Volumes/Development/next-www-toastboy  on   main !2 ──────────────────────────────────────────────── took 1m 25s   at 13:06:19  
+❯ npm audit
+# npm audit report
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@8.0.1, which is a breaking change
+node_modules/effect
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    @prisma/internals  >=6.13.0-dev.1
+    Depends on vulnerable versions of @prisma/config
+    node_modules/@prisma/internals
+    prisma  6.13.0-dev.1 - 7.11.0-dev.18 || >=8.1.0-dev.1
+    Depends on vulnerable versions of @prisma/config
+    Depends on vulnerable versions of mysql2
+    node_modules/prisma
+
+glob  9.0.0 - 14.0.5
+Severity: moderate
+Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern` - https://github.com/advisories/GHSA-qxr8-q827-836c
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix`
+node_modules/linkinator/node_modules/glob
+
+minimatch  7.0.0 - 11.0.7
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+fix available via `npm audit fix`
+node_modules/linkinator/node_modules/minimatch
+
+mysql2  <=3.24.6
+Severity: high
+mysql2: SQL injection under the server's NO_BACKSLASH_ESCAPES SQL mode - https://github.com/advisories/GHSA-f763-mv98-7rv9
+fix available via `npm audit fix --force`
+Will install prisma@8.0.1, which is a breaking change
+node_modules/mysql2
+
+7 vulnerabilities (2 moderate, 5 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+    /Volumes/Development/next-www-toastboy  on   main !2 ──────────────────────────────────────────────────────────────── at 13:06:41  
+❯ 
+</pasted_content id="df21">
+
+
+Why didn't `ncu -u` install Primsa 8?
+
+---
+
+Let's have a .ncurc that does those two major version pins. I've just deleted the line acout eslint since eslint 9 is now unsupported.
+
+---
+
+<pasted_content id="df21">
+    /Volumes/Development/next-www-toastboy  on   main !3 ?1 ──────────────────────────────────────────────── took 20s   at 13:14:31  
+❯ npm i            
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: next-www-toastboy@undefined
+npm error Found: eslint@10.17.0
+npm error node_modules/eslint
+npm error   dev eslint@"^10.17.0" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+npm error node_modules/eslint-plugin-react
+npm error   dev eslint-plugin-react@"^7.37.5" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /Users/toastboy/.npm/_logs/2026-12-23T13_15_00_202Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /Users/toastboy/.npm/_logs/2026-12-23T13_15_00_202Z-debug-0.log
+</pasted_content id="df21">
+
+---
+
+Ah, this was the migration to a different package I was thinking of: https://www.npmjs.com/package/@eslint-react/eslint-plugin https://github.com/jsx-eslint/eslint-plugin-react/issues/3977
+
+---
+
+<pasted_content id="df21">
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   api-vitest  src/app/api/auth/[...all]/route.vitest.spec.ts > auth/[...all]/route > passes the auth instance to toNextJsHandler
+AssertionError: expected "vi.fn()" to be called with arguments: [ {} ]
+
+Number of calls: 0
+
+ ❯ src/app/api/auth/[...all]/route.vitest.spec.ts:26:41
+     24|
+     25|     it('passes the auth instance to toNextJsHandler', () => {
+     26|         expect(toNextJsHandler as Mock).toHaveBeenCalledWith({});
+       |                                         ^
+     27|     });
+     28| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 242 passed | 1 skipped (244)
+      Tests  1 failed | 2114 passed | 1 skipped (2116)
+   Start at  13:28:31
+   Duration  58.86s (transform 48%, import 31%, tests 14%, environment 4%, setup 2%, worker 1%)
+
+    Isolate  244 workers spawned · ~199ms startup each (spawn + environment, per file)
+             at least ~4.22s faster with isolate: false — reuses workers across files instead of one per file
+
+
+</pasted_content id="df21">
+
+---
+
+Yes
+
+---
+
+What do the other 2 knip warnings mean?
+
+
+
+<pasted_content id="df21">
+❯ npx knip
+Configuration hints (2)
+.mdx     Compiled extension excluded by knip.json → project (imports not followed)
+.prisma  Compiled extension excluded by knip.json → project (imports not followed)
+</pasted_content id="df21">

@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "4ba6e20dc21d",
+  "session_id": "148245aa-1413-482b-afd1-9f329eb15611",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-23T17:49:27.586824Z",
+  "branch": "main",
+  "checkpoints_count": 11,
+  "save_step_count": 11,
+  "files_touched": [
+    ".ncurc.cjs",
+    ".ncurc.json",
+    ".storybook/storybook.lock",
+    "knip.json",
+    "package-lock.json",
+    "package.json",
+    "src/app/api/auth/[...all]/route.vitest.spec.ts",
+    "src/app/footy/admin/users/page.tsx",
+    "src/services/Arse/Arse.vitest.spec.ts",
+    "vitest.shims.d.ts"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "31364437b57d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 110,
+    "cache_creation_tokens": 95649,
+    "cache_read_tokens": 4970993,
+    "output_tokens": 23797,
+    "api_call_count": 55
+  },
+  "session_token_usage": {
+    "input_tokens": 110,
+    "cache_creation_tokens": 95649,
+    "cache_read_tokens": 4970993,
+    "output_tokens": 23797,
+    "api_call_count": 55
+  },
+  "redaction": {
+    "replacements": 15,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 15,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 11
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "4ba6e20dc21d",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 11,
+  "files_touched": [
+    ".ncurc.cjs",
+    ".ncurc.json",
+    ".storybook/storybook.lock",
+    "knip.json",
+    "package-lock.json",
+    "package.json",
+    "src/app/api/auth/[...all]/route.vitest.spec.ts",
+    "src/app/footy/admin/users/page.tsx",
+    "src/services/Arse/Arse.vitest.spec.ts",
+    "vitest.shims.d.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/4b/a6e20dc21d/0/metadata.json",
+      "transcript": "/4b/a6e20dc21d/0/full.jsonl",
+      "compact_transcript": "/4b/a6e20dc21d/0/transcript.jsonl",
+      "content_hash": "/4b/a6e20dc21d/0/content_hash.txt",
+      "prompt": "/4b/a6e20dc21d/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 110,
+    "cache_creation_tokens": 95649,
+    "cache_read_tokens": 4970993,
+    "output_tokens": 23797,
+    "api_call_count": 55
+  },
+  "redaction": {
+    "replacements": 15,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 15,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

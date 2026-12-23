@@ -16,10 +16,12 @@
         "vitest.setup.*.ts"
     ],
     "project": [
-        "src/**/*.{ts,tsx}",
-        "prisma/**/*.ts",
-        "e2e/**/*.ts",
         ".storybook/**/*.{ts,tsx}",
+        "e2e/**/*.ts",
+        "prisma/**/*.prisma",
+        "prisma/**/*.ts",
+        "src/**/*.{ts,tsx}",
+        "src/**/*.mdx",
         "vitest.*.config.ts",
         "vitest.setup.*.ts"
     ],
@@ -37,6 +39,5 @@
         "@playwright/browser-chromium",
         "@playwright/browser-firefox",
         "@playwright/browser-webkit"
-    ],
-    "ignoreBinaries": ["pkill"]
+    ]
 }

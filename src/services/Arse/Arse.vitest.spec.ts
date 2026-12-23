@@ -281,8 +281,8 @@ describe('ArseService', () => {
                         raterId: updatedArse.raterId,
                     },
                 },
-                update: toArseWriteData(updatedArse as ArseType),
-                create: toArseWriteData(updatedArse as ArseType),
+                update: toArseWriteData(updatedArse),
+                create: toArseWriteData(updatedArse),
             });
             expect(result).toEqual(updatedArse);
         });

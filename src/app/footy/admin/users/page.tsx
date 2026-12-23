@@ -10,7 +10,7 @@ import { FootyChannel } from '@/types/FootyChannel';
 export const metadata = { title: 'Admin: Users' };
 
 export default async function Page() {
-    let users: UserWithRolePayload[] = [];
+    let users: UserWithRolePayload[];
 
     try {
         users = await listUsersAction();

@@ -56,6 +56,7 @@
             "description": "GitHub Actions run with the repo's secrets and a moved tag is the usual way they get compromised, so a new version or digest is never auto-merged: reviewed by hand. One PR per action, not a group: with a minimum release age a group waits for its newest member, so one busy action would keep every other action's update pending",
             "matchManagers": ["github-actions"],
             "matchUpdateTypes": ["minor", "patch", "digest"],
+            "groupName": null,
             "automerge": false,
             "rebaseWhen": "behind-base-branch"
         },

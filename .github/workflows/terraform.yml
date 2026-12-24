@@ -119,7 +119,7 @@ jobs:
 
             - name: Terraform Apply (main)
               if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-              uses: dflook/terraform-apply@68917ead2fe88dbcf5a7eb689e44f31e0bcbbff3 # v3
+              uses: dflook/terraform-apply@c2d5b9ce3fefcaefa4bbd484691457ad7842b4a3 # v3
               with:
                   path: terraform
                   auto_approve: true

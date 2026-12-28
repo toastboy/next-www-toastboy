@@ -1,0 +1,29 @@
+Start work on SYS-750
+
+---
+
+Add a memory for all repos (~/.claude) to say that when you start work on a Jira ticket, move it to In Progress and assign it to me.
+
+---
+
+I've logged in to HCP Terraform in Chrome so you can see what workspaces exist. Many of the older GitHub repos have no workspace already.
+
+---
+
+The terraform states are here, open in Chrome: https://portal.azure.com/#@toastboy.co.uk/resource/subscriptions/164b8c25-f844-4838-82c4-32d17635dcf0/resourceGroups/RG-TFSTATE/providers/Microsoft.Storage/storageAccounts/tfstatetoastboy/storagebrowser
+
+---
+
+Try now.
+
+---
+
+I will do the deletions. Done for next-www-toastboy
+
+---
+
+The TF_API_TOKEN is already gone [Image #1]
+
+---
+
+Why have you set the ticket to done when the README change is uncommitted? Commit and push it now with SYS-750 at the start of the commit message and don't make that mistake again.

@@ -35,14 +35,14 @@ Terraform outputs the client IDs and secrets for each registration, which are sy
 To validate a change (e.g. a provider version bump) before pushing:
 
 ```shell
-terraform login   # one-off; opens a browser, stores a personal API token in ~/.terraform.d/credentials.tfrc.json
+az login          # the separate admin account, the only one with access to state
 cd terraform
 op run --env-file ./.env -- terraform init
 terraform validate
 op run --env-file ./.env -- terraform plan
 ```
 
-The `cloud` block in [`providers.tf`](terraform/providers.tf) points at Terraform Cloud (org `toastboy`, workspace `next-www-toastboy`), which holds state and runs `plan`/`apply` remotely — the local CLI just streams the output. `terraform login` is only needed once per machine; CI uses a separate service token (`TF_API_TOKEN`) so there's nothing to share or configure for that.
+The `azurerm` backend in [`providers.tf`](terraform/providers.tf) keeps state in Azure blob storage (storage account `tfstatetoastboy`, container `tfstate-next-www-toastboy`) using Entra authentication only, with no storage keys. Plans run on your machine and use your `az login` session. CI signs in with GitHub OIDC instead, using separate read-only plan and approval-gated apply identities, so there's no stored Azure credential to share or configure.
 
 `terraform apply` is only ever run from CI on push to `main` (see [GitHub Actions Secrets](#github-actions-secrets)) — use `plan` locally to check a change, then let CI apply it once merged.
 
@@ -66,14 +66,13 @@ CI workflows are structured so that **PR-triggered workflows never access 1Passw
 
 The split between secret stores reflects this:
 
-| Secret                     | Store                               | Used by                                                                          |
-| -------------------------- | ----------------------------------- | -------------------------------------------------------------------------------- |
-| `OP_SERVICE_ACCOUNT_TOKEN` | GitHub Actions secret               | Terraform apply and 1Password sync (main only)                                   |
-| `CHROMATIC_PROJECT_TOKEN`  | GitHub Actions secret               | Chromatic visual regression (all pushes)                                         |
-| `CODECOV_TOKEN`            | GitHub Actions secret               | Unit test coverage upload (all pushes)                                           |
-| `TF_API_TOKEN`             | GitHub Actions secret               | Terraform plan & apply on main only. No Terraform runs on other branches or PRs. |
-| `CLAUDE_CODE_OAUTH_TOKEN`  | GitHub Actions secret               | Claude code review and `@claude` mentions                                        |
-| All production app secrets | 1Password vault `next-www-toastboy` | Terraform apply + 1Password sync (main only)                                     |
+| Secret                     | Store                               | Used by                                        |
+| -------------------------- | ----------------------------------- | ---------------------------------------------- |
+| `OP_SERVICE_ACCOUNT_TOKEN` | GitHub Actions secret               | Terraform apply and 1Password sync (main only) |
+| `CHROMATIC_PROJECT_TOKEN`  | GitHub Actions secret               | Chromatic visual regression (all pushes)       |
+| `CODECOV_TOKEN`            | GitHub Actions secret               | Unit test coverage upload (all pushes)         |
+| `CLAUDE_CODE_OAUTH_TOKEN`  | GitHub Actions secret               | Claude code review and `@claude` mentions      |
+| All production app secrets | 1Password vault `next-www-toastboy` | Terraform apply + 1Password sync (main only)   |
 
 Chromatic uses a plain GitHub Actions secret rather than 1Password because it is needed for PR branch pushes, where 1Password access is intentionally withheld. The Chromatic credential is low-sensitivity (it only allows publishing snapshots to the Chromatic project).
 

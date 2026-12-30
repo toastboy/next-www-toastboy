@@ -8,6 +8,7 @@ on:
 jobs:
     chromatic:
         name: Run Chromatic
+        if: github.actor != 'renovate[bot]'
         runs-on: ubuntu-latest
         permissions:
             contents: read

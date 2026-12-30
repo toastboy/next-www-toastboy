@@ -1,0 +1,58 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "65a781f494f9",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "files_touched": [
+    "README.md",
+    "linkinator.config.json",
+    "src/app/api/footy/club/[id]/badge/route.ts",
+    "src/app/api/footy/club/[id]/badge/route.vitest.spec.ts",
+    "src/app/api/footy/country/[fifaCode]/flag/route.ts",
+    "src/app/api/footy/country/[fifaCode]/flag/route.vitest.spec.ts",
+    "src/app/api/footy/player/[id]/mugshot/route.ts",
+    "src/app/api/footy/player/[id]/mugshot/route.vitest.spec.ts",
+    "src/assets/placeholders.ts",
+    "src/lib/api.ts",
+    "src/lib/api.vitest.spec.ts",
+    "src/lib/azure.ts",
+    "src/lib/azure.vitest.spec.ts",
+    "src/lib/blobImage.ts",
+    "src/lib/missingBlobWarning.ts",
+    "src/lib/missingBlobWarning.vitest.spec.ts",
+    "src/lib/observability/sentry.ts",
+    "src/lib/observability/sentry.vitest.spec.ts",
+    "src/tests/lib/api/common.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/65/a781f494f9/0/metadata.json",
+      "transcript": "/65/a781f494f9/0/full.jsonl",
+      "compact_transcript": "/65/a781f494f9/0/transcript.jsonl",
+      "content_hash": "/65/a781f494f9/0/content_hash.txt",
+      "prompt": "/65/a781f494f9/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 96,
+    "cache_creation_tokens": 244546,
+    "cache_read_tokens": 5668226,
+    "output_tokens": 39205,
+    "api_call_count": 47
+  },
+  "redaction": {
+    "replacements": 30,
+    "layers": {
+      "betterleaks": 10,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 2,
+      "credentialed_uri": 4,
+      "entropy": 18,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

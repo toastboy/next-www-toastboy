@@ -1,0 +1,37 @@
+Good. Now I want to resume work on SYS-504: SYS-728 first.
+
+---
+
+Yes
+
+---
+
+618
+
+---
+
+Here is a note offered by a side agent:
+
+> Heads up · SYS-618 asks us to remove the link-check skip, but PR CI has no storage credentials, so those image routes would still fail it.
+> 
+> **Removing the link-check skip may break PR checks**
+> - **The ticket's plan:** the three image routes (mugshot, badge, flag) should stop returning 500 errors. Once they do, we delete their entry from `linkinator.config.json`, so the link-check job tests them again.
+> - **The catch:** the ticket also says that when storage can't be reached (including missing credentials), the routes return **503**. PR CI has no storage credentials by design. So every image link in the crawl would still return an error, and `linkinator` fails the job on any 4xx or 5xx.
+> - **Likely result:** the 1442 broken links from the earlier crawl would come back as 503s, and the link-check job would fail on every PR.
+> - **The ticket's own hedge:** it says the job should run "against an instance where storage is reachable". That instance doesn't exist yet.
+> - **Options to settle before we remove the skip:**
+> - Give the link-check job a read-only storage login.
+> - Keep the skip until the job has a reachable-storage environment.
+> - Let CI serve the bundled placeholder images instead of returning 503.
+
+---
+
+Placeholder should be fine
+
+---
+
+I want to see what the placeholders look like
+
+---
+
+OK, commit and push

@@ -1,0 +1,9 @@
+Add a note to that ticket with the update.
+
+---
+
+We're missing a tiny bit of test coverage on src/lib/observability/sentry.ts
+
+---
+
+Yes, commit and push

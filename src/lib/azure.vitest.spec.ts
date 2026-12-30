@@ -89,16 +89,19 @@ describe('AzureCache', () => {
         expect(getContainerClientMock).toHaveBeenCalledWith('mugshots');
     });
 
-    it('returns the already-initialized instance on a second getInstance() call', async () => {
+    it('reads secrets only once across multiple calls', async () => {
         const { default: azureCache } = await import('@/lib/azure');
 
-        const AzureCacheClass = azureCache.constructor as unknown as {
-            getInstance: () => unknown;
-        };
-        const second = AzureCacheClass.getInstance();
+        azureCache.getContainerClient('mugshots');
+        azureCache.getContainerClient('clubs');
 
-        expect(second).toBe(azureCache);
         expect(getSecretsMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not read secrets until a container client is requested', async () => {
+        await import('@/lib/azure');
+
+        expect(getSecretsMock).not.toHaveBeenCalled();
     });
 
     it('caches the container client per container name', async () => {
@@ -129,9 +132,11 @@ describe('AzureCache', () => {
             AZURE_TENANT_ID: undefined,
         });
 
+        const { default: azureCache } = await import('@/lib/azure');
+
         let thrown: unknown;
         try {
-            await import('@/lib/azure');
+            azureCache.getContainerClient('mugshots');
         } catch (error) {
             thrown = error;
         }
@@ -148,9 +153,11 @@ describe('AzureCache', () => {
             STORAGE_CLIENT_ID: undefined,
         });
 
+        const { default: azureCache } = await import('@/lib/azure');
+
         let thrown: unknown;
         try {
-            await import('@/lib/azure');
+            azureCache.getContainerClient('mugshots');
         } catch (error) {
             thrown = error;
         }
@@ -167,9 +174,11 @@ describe('AzureCache', () => {
             STORAGE_CLIENT_SECRET: undefined,
         });
 
+        const { default: azureCache } = await import('@/lib/azure');
+
         let thrown: unknown;
         try {
-            await import('@/lib/azure');
+            azureCache.getContainerClient('mugshots');
         } catch (error) {
             thrown = error;
         }
@@ -201,6 +210,24 @@ describe('AzureCache', () => {
             'Failed to create Azure container client "mugshots".',
         );
         expect((thrown as ThrownInternalErrorLike).details).toEqual({
+            containerName: 'mugshots',
+        });
+    });
+
+    it('recovers once the missing secret is supplied (failed init is not cached)', async () => {
+        getSecretsMock.mockReturnValue({
+            ...baselineSecrets,
+            STORAGE_CLIENT_ID: undefined,
+        });
+        const { default: azureCache } = await import('@/lib/azure');
+
+        expect(() => azureCache.getContainerClient('mugshots')).toThrow(
+            'Missing required Azure secret: STORAGE_CLIENT_ID.',
+        );
+
+        getSecretsMock.mockReturnValue(baselineSecrets);
+
+        expect(azureCache.getContainerClient('mugshots')).toEqual({
             containerName: 'mugshots',
         });
     });

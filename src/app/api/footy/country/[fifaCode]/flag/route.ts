@@ -1,53 +1,43 @@
 import type { NextRequest } from 'next/server';
 
-import { buildPngResponse, handleGET } from '@/lib/api';
-import azureCache from '@/lib/azure';
+import { PLACEHOLDER_FLAG_PNG } from '@/assets/placeholders';
+import { buildImageResponse, handleGET } from '@/lib/api';
 import { CONTAINER_COUNTRIES } from '@/lib/azureConfig';
-import { InternalError, normalizeUnknownError } from '@/lib/errors';
-import { streamToBuffer } from '@/lib/stream';
+import type { ImageResult } from '@/lib/blobImage';
+import { fetchBlobOrFallback } from '@/lib/blobImage';
+import { warnMissingBlobOnce } from '@/lib/missingBlobWarning';
+import countryService from '@/services/Country';
 
 /**
- * Retrieves the flag image of a country as a Buffer based on the provided FIFA code.
+ * Retrieves the flag image of a country from Azure Blob Storage.
+ *
+ * A valid country whose flag blob is missing gets a bundled placeholder and a
+ * warning-level alert; an unknown country yields `null` (404).
  *
  * @param params - An object containing the route parameters, including the `fifaCode` of the country.
- * @returns A promise that resolves to a Buffer containing the flag image if it exists, or `null` if the flag is not found.
- * @throws An error if the image body download fails.
+ * @returns The flag (or placeholder), or `null` when the country does not exist.
+ * @throws {ExternalServiceError} When blob storage is unavailable (HTTP 503).
  */
 async function getCountryFlag({
     params,
 }: {
     params: Record<string, string>;
-}): Promise<Buffer | null> {
-    try {
-        const fifaCode = params.fifaCode.toUpperCase();
-        const containerClient =
-            azureCache.getContainerClient(CONTAINER_COUNTRIES);
-        const blobClient = containerClient.getBlobClient(`${fifaCode}.png`);
+}): Promise<ImageResult | null> {
+    const fifaCode = params.fifaCode.toUpperCase();
 
-        if (!(await blobClient.exists())) {
-            return null;
-        }
+    const country = await countryService.get(fifaCode);
+    if (!country) return null;
 
-        const downloadBlockBlobResponse = await blobClient.download(0);
-        if (!downloadBlockBlobResponse.readableStreamBody) {
-            throw new InternalError('Image body download failed.', {
-                details: {
-                    resource: 'country-flag',
-                    fifaCode: params.fifaCode,
-                },
-            });
-        }
-        return await streamToBuffer(
-            downloadBlockBlobResponse.readableStreamBody,
-        );
-    } catch (error) {
-        throw normalizeUnknownError(error, {
-            details: {
-                resource: 'country-flag',
-                fifaCode: params.fifaCode,
-            },
-        });
-    }
+    return fetchBlobOrFallback(CONTAINER_COUNTRIES, {
+        key: `${fifaCode}.png`,
+        bundledFallback: PLACEHOLDER_FLAG_PNG,
+        bundledContentType: 'image/png',
+        defaultContentType: 'image/png',
+        onFallback: () => {
+            warnMissingBlobOnce('country-flag', fifaCode);
+        },
+        details: { resource: 'country-flag', fifaCode },
+    });
 }
 
 /**
@@ -56,7 +46,7 @@ async function getCountryFlag({
  * @param request - The incoming Next.js request object.
  * @param props - An object containing route parameters.
  * @param props.params - A promise resolving to a record of route parameters, including the `fifaCode` of the country.
- * @returns A response containing the country's flag in PNG format.
+ * @returns A response containing the country's flag image, 404 for an unknown country, or 503 when storage is unavailable.
  */
 export const GET = async (
     request: NextRequest,
@@ -66,6 +56,6 @@ export const GET = async (
     return handleGET(
         () => getCountryFlag({ params }),
         { params },
-        { buildResponse: buildPngResponse },
+        { buildResponse: buildImageResponse },
     );
 };

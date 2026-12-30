@@ -4,6 +4,7 @@ import z from 'zod';
 import { ExternalServiceError, ValidationError } from '@/lib/errors';
 import {
     captureUnexpectedError,
+    captureWarning,
     isSensitiveKey,
 } from '@/lib/observability/sentry';
 
@@ -13,6 +14,7 @@ import {
  */
 vi.mock('@sentry/nextjs', () => ({
     captureException: vi.fn(),
+    captureMessage: vi.fn(),
 }));
 
 /**
@@ -252,6 +254,44 @@ describe('captureUnexpectedError', () => {
         expect(options?.extra?.circular).toEqual({
             label: 'root',
             self: '[CIRCULAR]',
+        });
+    });
+});
+
+describe('captureWarning', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('captures a warning-level message with tags, redacted extras and fingerprint', () => {
+        captureWarning('Club badge missing', {
+            layer: 'route',
+            action: 'club-badge',
+            extra: { clubId: 7, token: 'abc' },
+            fingerprint: ['club-badge', '7'],
+        });
+
+        expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(
+            'Club badge missing',
+            {
+                level: 'warning',
+                tags: { layer: 'route', action: 'club-badge' },
+                extra: { clubId: 7, token: '[REDACTED]' },
+                fingerprint: ['club-badge', '7'],
+            },
+        );
+        expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    it('omits tags and extras when no context is given', () => {
+        captureWarning('Plain warning');
+
+        expect(Sentry.captureMessage).toHaveBeenCalledWith('Plain warning', {
+            level: 'warning',
+            tags: undefined,
+            extra: {},
+            fingerprint: undefined,
         });
     });
 });

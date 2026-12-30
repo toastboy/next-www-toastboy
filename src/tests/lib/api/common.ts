@@ -124,15 +124,15 @@ export async function jsonResponseHandler(
 }
 
 /**
- * Handles a PNG response by transferring headers and body from a `NextResponse` to a `ServerResponse`.
+ * Handles an image response by transferring headers and body from a `NextResponse` to a `ServerResponse`.
  * If the response contains a body, it converts the readable stream to a buffer and sets the appropriate
- * `Content-Type` header before sending the PNG data. If no body is present, it ends the response without content.
+ * `Content-Type` header before sending the image data. If no body is present, it ends the response without content.
  *
  * @param response - The `NextResponse` object containing the response data to handle.
  * @param res - The `ServerResponse` object to which the response data will be written.
  * @returns A promise that resolves when the response handling is complete.
  */
-export async function pngResponseHandler(
+export async function imageResponseHandler(
     response: NextResponse,
     res: ServerResponse,
 ) {
@@ -143,12 +143,12 @@ export async function pngResponseHandler(
 
     if (response.body) {
         const contentType = response.headers.get('content-type') ?? '';
-        const isPngResponse =
-            response.status === 200 && contentType.includes('image/png');
+        const isImageResponse =
+            response.status === 200 && contentType.startsWith('image/');
 
-        if (isPngResponse) {
+        if (isImageResponse) {
             const buffer = await readableStreamToBuffer(response.body);
-            res.setHeader('Content-Type', 'image/png');
+            res.setHeader('Content-Type', contentType);
             res.end(buffer);
             return;
         }

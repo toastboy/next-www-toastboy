@@ -111,17 +111,20 @@ export async function buildJsonErrorResponse(
 }
 
 /**
- * Builds a PNG response with the provided data.
+ * Builds an image response from raw bytes.
  *
- * @param data - The Buffer to be converted into a PNG response.
- * @returns A promise that resolves to a `NextResponse` object with the data
- *          as a PNG and the appropriate headers.
+ * @param image - The image bytes and the MIME type to serve them with.
+ * @returns A promise that resolves to a `NextResponse` with status 200 and the
+ *          image's `Content-Type` header.
  */
-export async function buildPngResponse(data: Buffer): Promise<NextResponse> {
+export async function buildImageResponse(image: {
+    data: Buffer;
+    contentType: string;
+}): Promise<NextResponse> {
     return Promise.resolve(
-        new NextResponse(new Uint8Array(data), {
+        new NextResponse(new Uint8Array(image.data), {
             status: 200,
-            headers: { 'Content-Type': 'image/png' },
+            headers: { 'Content-Type': image.contentType },
         }),
     );
 }

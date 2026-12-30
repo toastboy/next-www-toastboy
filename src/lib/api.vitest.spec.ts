@@ -12,7 +12,11 @@ vi.mock('@/lib/observability/sentry', () => ({
     captureUnexpectedError: captureUnexpectedErrorMock,
 }));
 
-import { buildJsonErrorResponse, buildPngResponse, handleGET } from '@/lib/api';
+import {
+    buildImageResponse,
+    buildJsonErrorResponse,
+    handleGET,
+} from '@/lib/api';
 import { ValidationError } from '@/lib/errors';
 
 describe('handleGET', () => {
@@ -136,14 +140,17 @@ describe('buildJsonErrorResponse', () => {
     });
 });
 
-describe('buildPngResponse', () => {
-    it('builds a 200 response with PNG content type and the given bytes', async () => {
+describe('buildImageResponse', () => {
+    it('builds a 200 response with the given content type and bytes', async () => {
         const data = Buffer.from([1, 2, 3, 4]);
 
-        const response = await buildPngResponse(data);
+        const response = await buildImageResponse({
+            data,
+            contentType: 'image/jpeg',
+        });
 
         expect(response.status).toBe(200);
-        expect(response.headers.get('Content-Type')).toBe('image/png');
+        expect(response.headers.get('Content-Type')).toBe('image/jpeg');
         const bytes = new Uint8Array(await response.arrayBuffer());
         expect(bytes).toEqual(new Uint8Array(data));
     });

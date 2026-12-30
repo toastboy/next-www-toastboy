@@ -4,71 +4,129 @@ import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 
 vi.mock('@/lib/azure');
+vi.mock('@/lib/missingBlobWarning');
+vi.mock('@/lib/observability/sentry');
 vi.mock('services/Country');
 
 import { GET } from '@/app/api/footy/country/[fifaCode]/flag/route';
+import { PLACEHOLDER_FLAG_PNG } from '@/assets/placeholders';
 import azureCache from '@/lib/azure';
-import { createMockApp, pngResponseHandler } from '@/tests/lib/api/common';
+import { warnMissingBlobOnce } from '@/lib/missingBlobWarning';
+import { captureUnexpectedError } from '@/lib/observability/sentry';
+import countryService from '@/services/Country';
+import { createMockApp, imageResponseHandler } from '@/tests/lib/api/common';
+import { defaultCountry } from '@/tests/mocks/data/country';
 import { loadBinaryFixture } from '@/tests/shared/fixtures';
 
 const testRoute = '/api/footy/country/NOR/flag';
 const mockApp = createMockApp(
     GET,
     { path: testRoute, params: Promise.resolve({ fifaCode: 'NOR' }) },
-    pngResponseHandler,
+    imageResponseHandler,
 );
 const containerClient = azureCache.getContainerClient('countries');
 const blobClient = containerClient.getBlobClient('NOR.png') as unknown as {
-    exists: Mock;
     download: Mock;
 };
+const blobNotFound = Object.assign(new Error('BlobNotFound'), {
+    statusCode: 404,
+});
 
-describe('API tests using HTTP', () => {
-    it('should return PNG response for a valid country', async () => {
+describe('country flag API route', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        (countryService.get as Mock).mockResolvedValue(defaultCountry);
+    });
+
+    it('returns the flag PNG when the blob exists', async () => {
         const mockBuffer = loadBinaryFixture('mocks/data/football.png');
-
-        vi.spyOn(blobClient, 'exists').mockResolvedValue(true);
-        vi.spyOn(blobClient, 'download').mockResolvedValue({
+        blobClient.download.mockResolvedValue({
             readableStreamBody: Readable.from([mockBuffer]),
+            contentType: 'image/png',
         });
 
         const response = await request(mockApp).get(testRoute);
 
-        if (response.status !== 200)
-            console.log('Error response:', response.error);
         expect(response.status).toBe(200);
         expect(response.headers['content-type']).toBe('image/png');
         expect(response.body).toEqual(mockBuffer);
+        expect(containerClient.getBlobClient).toHaveBeenCalledWith('NOR.png');
+        expect(warnMissingBlobOnce).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if the flag does not exist', async () => {
-        vi.spyOn(blobClient, 'exists').mockResolvedValue(false);
+    it('returns 404 for a country that does not exist', async () => {
+        (countryService.get as Mock).mockResolvedValue(null);
 
         const response = await request(mockApp).get(testRoute);
 
         expect(response.status).toBe(404);
+        expect(blobClient.download).not.toHaveBeenCalled();
     });
 
-    it('should return 500 if the flag download does not return anything', async () => {
-        vi.spyOn(blobClient, 'exists').mockResolvedValue(true);
-        vi.spyOn(blobClient, 'download').mockResolvedValue({});
+    it('upper-cases the FIFA code before lookup', async () => {
+        const mockBuffer = loadBinaryFixture('mocks/data/football.png');
+        blobClient.download.mockResolvedValue({
+            readableStreamBody: Readable.from([mockBuffer]),
+        });
 
-        const response = await request(mockApp).get(testRoute);
-
-        expect(response.status).toBe(500);
-        expect(response.text).toBe('Error: Something went wrong.');
-    });
-
-    it('should return 500 if the flag download fails', async () => {
-        const errorMessage = 'Something went wrong';
-        vi.spyOn(blobClient, 'exists').mockResolvedValue(true);
-        vi.spyOn(blobClient, 'download').mockRejectedValue(
-            new Error(errorMessage),
+        const response = await GET(
+            new Request('http://localhost/api/footy/country/nor/flag') as never,
+            { params: Promise.resolve({ fifaCode: 'nor' }) },
         );
 
+        expect(response.status).toBe(200);
+        expect(countryService.get).toHaveBeenCalledWith('NOR');
+    });
+
+    it('serves the bundled placeholder and warns when the flag blob is missing', async () => {
+        blobClient.download.mockRejectedValue(blobNotFound);
+
         const response = await request(mockApp).get(testRoute);
 
-        expect(response.status).toBe(500);
-        expect(response.text).toBe('Error: Something went wrong.');
+        expect(response.status).toBe(200);
+        expect(response.headers['content-type']).toBe('image/png');
+        expect(response.body).toEqual(PLACEHOLDER_FLAG_PNG);
+        expect(warnMissingBlobOnce).toHaveBeenCalledWith('country-flag', 'NOR');
+    });
+
+    it('returns 503 and captures an error when the flag download does not return a body', async () => {
+        blobClient.download.mockResolvedValue({});
+
+        const response = await request(mockApp).get(testRoute);
+
+        expect(response.status).toBe(503);
+        expect(response.text).toBe(
+            'Error: A required service is currently unavailable.',
+        );
+        expect(captureUnexpectedError).toHaveBeenCalledTimes(1);
+        expect(warnMissingBlobOnce).not.toHaveBeenCalled();
+    });
+
+    it('returns 503 and captures an error when blob storage fails', async () => {
+        blobClient.download.mockRejectedValue(new Error('network down'));
+
+        const response = await request(mockApp).get(testRoute);
+
+        expect(response.status).toBe(503);
+        expect(captureUnexpectedError).toHaveBeenCalledTimes(1);
+        expect(warnMissingBlobOnce).not.toHaveBeenCalled();
+    });
+
+    it('serves the placeholder and captures an error once when blob storage is not configured', async () => {
+        (azureCache.getContainerClient as Mock).mockImplementation(() => {
+            throw new Error(
+                'Missing required Azure secret: STORAGE_CLIENT_ID.',
+            );
+        });
+
+        const first = await request(mockApp).get(testRoute);
+        const second = await request(mockApp).get(testRoute);
+
+        expect(first.status).toBe(200);
+        expect(first.headers['content-type']).toBe('image/png');
+        expect(first.body).toEqual(PLACEHOLDER_FLAG_PNG);
+        expect(second.status).toBe(200);
+        expect(captureUnexpectedError).toHaveBeenCalledTimes(1);
+        expect(warnMissingBlobOnce).not.toHaveBeenCalled();
     });
 });

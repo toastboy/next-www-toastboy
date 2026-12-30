@@ -1,64 +1,50 @@
 import type { NextRequest } from 'next/server';
 
-import { buildPngResponse, handleGET } from '@/lib/api';
-import azureCache from '@/lib/azure';
+import { PLACEHOLDER_MUGSHOT_PNG } from '@/assets/placeholders';
+import { buildImageResponse, handleGET } from '@/lib/api';
 import { CONTAINER_MUGSHOTS } from '@/lib/azureConfig';
-import { InternalError, normalizeUnknownError } from '@/lib/errors';
-import { streamToBuffer } from '@/lib/stream';
+import type { ImageResult } from '@/lib/blobImage';
+import { fetchBlobOrFallback } from '@/lib/blobImage';
 import playerService from '@/services/Player';
+
+const DEFAULT_MUGSHOT_KEY = 'manofmystery.jpg';
 
 /**
  * Retrieves the mugshot image of a player based on their ID.
  *
+ * Most players have no photo, so a missing blob is normal: it falls back to
+ * `manofmystery.jpg` in the same container, then to a bundled placeholder,
+ * without raising any alert. Anonymous players and players without a login go
+ * straight to the default.
+ *
  * @param {Object} params - The parameters object.
  * @param {Record<string, string>} params.params - A record containing the player's ID.
- * @returns {Promise<Buffer | null>} A promise that resolves to a Buffer containing the player's mugshot image,
- * or `null` if the player is not found.
- *
- * @throws {Error} Throws an error if the image body download fails.
+ * @returns {Promise<ImageResult | null>} The mugshot (or fallback), or `null` when the ID is invalid or the player does not exist.
+ * @throws {ExternalServiceError} When blob storage is unavailable (HTTP 503).
  */
 async function getPlayerMugshot({
     params,
 }: {
     params: Record<string, string>;
-}): Promise<Buffer | null> {
-    try {
-        const playerId = Number(params.id);
-        if (Number.isNaN(playerId)) return null;
+}): Promise<ImageResult | null> {
+    const playerId = Number(params.id);
+    if (Number.isNaN(playerId)) return null;
 
-        const player = await playerService.getById(playerId);
-        if (!player) return null;
-        const containerClient =
-            azureCache.getContainerClient(CONTAINER_MUGSHOTS);
-        const playerLogin = await playerService.getLogin(params.id);
-        let blobClient = containerClient.getBlobClient(
-            playerLogin ? `${playerLogin}.jpg` : 'manofmystery.jpg',
-        );
+    const player = await playerService.getById(playerId);
+    if (!player) return null;
 
-        if (player.anonymous || (playerLogin && !(await blobClient.exists()))) {
-            blobClient = containerClient.getBlobClient('manofmystery.jpg');
-        }
+    const playerLogin = player.anonymous
+        ? null
+        : await playerService.getLogin(params.id);
 
-        const downloadBlockBlobResponse = await blobClient.download(0);
-        if (!downloadBlockBlobResponse.readableStreamBody) {
-            throw new InternalError('Image body download failed.', {
-                details: {
-                    resource: 'player-mugshot',
-                    playerId,
-                },
-            });
-        }
-        return await streamToBuffer(
-            downloadBlockBlobResponse.readableStreamBody,
-        );
-    } catch (error) {
-        throw normalizeUnknownError(error, {
-            details: {
-                resource: 'player-mugshot',
-                playerId: params.id,
-            },
-        });
-    }
+    return fetchBlobOrFallback(CONTAINER_MUGSHOTS, {
+        key: playerLogin ? `${playerLogin}.jpg` : undefined,
+        fallbackKey: DEFAULT_MUGSHOT_KEY,
+        bundledFallback: PLACEHOLDER_MUGSHOT_PNG,
+        bundledContentType: 'image/png',
+        defaultContentType: 'image/jpeg',
+        details: { resource: 'player-mugshot', playerId },
+    });
 }
 
 /**
@@ -67,7 +53,7 @@ async function getPlayerMugshot({
  * @param request - The incoming Next.js request object.
  * @param props - An object containing route parameters.
  * @param props.params - A promise resolving to a record of route parameters, including `id`.
- * @returns A response containing the player's mugshot in PNG format.
+ * @returns A response containing the player's mugshot, 404 for an unknown player, or 503 when storage is unavailable.
  */
 export const GET = async (
     request: NextRequest,
@@ -77,6 +63,6 @@ export const GET = async (
     return handleGET(
         () => getPlayerMugshot({ params }),
         { params },
-        { buildResponse: buildPngResponse },
+        { buildResponse: buildImageResponse },
     );
 };

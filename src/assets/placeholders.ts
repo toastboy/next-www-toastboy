@@ -1,0 +1,41 @@
+import 'server-only';
+
+/**
+ * Last-resort placeholder images, embedded as base64 so the image API routes
+ * can always respond without a second blob fetch succeeding (SYS-618). All are
+ * small neutral-grey PNGs.
+ */
+const decode = (parts: string[]): Buffer =>
+    Buffer.from(parts.join(''), 'base64');
+
+/** Generic person silhouette, served when no mugshot can be fetched. */
+export const PLACEHOLDER_MUGSHOT_PNG = decode([
+    'iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABpElEQVR42u3dsY3C',
+    'UABEwe2/CjKn1IRE4CrsGgjNm2ALOL+RJcD+t8/3vKy7uQgAuBAAGAAGgAFgABgA',
+    'BoABYAAYAAaAAWAAGAAGgAFgABgABoABYAAYAA/e63gDUAn96wAIRq9hmPBtCBO+',
+    'DWHitxFM/DaCid9GMPHbCCZ+G8HEbyOY+G0EAAAgfhkBAACIX0YAAAAAACB+FgEA',
+    'AAAAAAAAAAAAAACIX0PgDuAOAAAAAAAAAAAAAAAAABD4NRAAAAAAAALPBAIAAATe',
+    'CwAAAAi8GwiBt4MhcD4ABE4IgcAZQRA4Jcw5gc4JdFIoAM4KBsBp4QA8HUb57/cf',
+    'Q+IDAAAXAQADwADwKQAAn/19ESS2H4NE90CI8J4JFN57AcJ7O1j4/4Yw4dsQJn4b',
+    'wcRvI5jwbQgTv41g4rcRTPw2gonfRjDx2wgAAED8MoKJ30Yw8dsIAABA/DKCid9G',
+    'AAAA4pcRAAAAAACIn0UAAADilxEAAAAAAAAAgPhNBAAAAAAAAAAAAAAAAAAAAAAA',
+    'IH4HgTuAOwAAAAAAAAAAAAAAAAAAkAJwA68vP8jcxg/eAAAAAElFTkSuQmCC',
+]);
+
+/** Generic shield, served when a club badge blob is missing. */
+export const PLACEHOLDER_BADGE_PNG = decode([
+    'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA30lEQVR42u3RsRGA',
+    'MBADwe+/CjJSOoQaiGRbezNqQDsjSZIkST+77udtHwAAAAAAAAAAAAAAAAAAAAAA',
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    'AAAAAAAAAAAAEHY4HwAAAAAAAAAAofd8AAAAtCHMigGA0H0+AAjOBwDB+ScizK45',
+    'H0A3wO4Ic0rOh9B9/k4Ic3rOh9B9/ooI05zjSxG8HkTwdhDByyEIrwYRvBmC8F4Q',
+    'wWshCC8FEbwTgvBGEMELkiTpdx9pXEGb3bXgJgAAAABJRU5ErkJggg==',
+]);
+
+/** Generic flag, served when a country flag blob is missing. */
+export const PLACEHOLDER_FLAG_PNG = decode([
+    'iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAYAAADlNHIOAAAAgklEQVR42u3RoREA',
+    'QAgEMfqvAveWDqGBd0iyM2cRJEKSJEmf8lXbbgAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ4IAIABAGAAAOwPCgAA',
+    'AQAgAAAEAIAAABAAAAIAQAAACACAQw28kaUQJT/0wAAAAABJRU5ErkJggg==',
+]);

@@ -43,7 +43,6 @@ class AzureCache {
 
     public static getInstance(): AzureCache {
         if (!AzureCache.instance) {
-            AzureCache.instance = new AzureCache();
             const secrets = getSecrets();
 
             AzureCache.tenantId = AzureCache.requireSecret(
@@ -59,6 +58,7 @@ class AzureCache {
                 secrets.STORAGE_CLIENT_SECRET,
             );
             AzureCache.storageAccountName = STORAGE_ACCOUNT_NAME;
+            AzureCache.instance = new AzureCache();
         }
         return AzureCache.instance;
     }
@@ -96,4 +96,14 @@ class AzureCache {
     }
 }
 
-export default AzureCache.getInstance();
+/**
+ * Lazy facade over the {@link AzureCache} singleton. Credentials are only read
+ * on first use, so a missing secret surfaces as an `InternalError` at the call
+ * site (where routes can map it to a 503) rather than crashing module import.
+ */
+const azureCache = {
+    getContainerClient: (containerName: string): ContainerClient =>
+        AzureCache.getInstance().getContainerClient(containerName),
+};
+
+export default azureCache;

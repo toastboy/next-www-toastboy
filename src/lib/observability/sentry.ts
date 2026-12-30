@@ -255,3 +255,32 @@ export const captureUnexpectedError = (
 
     return true;
 };
+
+/**
+ * Captures a warning-level message to Sentry with the same tagging and
+ * sanitized context as {@link captureUnexpectedError}.
+ *
+ * Use for data problems that should be fixed but do not break the response
+ * (for example a missing image blob that is replaced by a placeholder).
+ *
+ * @param message Human-readable warning text.
+ * @param context Optional capture context (tags, extras, fingerprints).
+ */
+export const captureWarning = (
+    message: string,
+    context: CaptureUnexpectedErrorContext = {},
+): void => {
+    const tags = buildTags(undefined, context);
+    const extra = sanitizeExtraValue(
+        context.extra ?? {},
+        0,
+        new WeakSet<object>(),
+    );
+
+    Sentry.captureMessage(message, {
+        level: 'warning',
+        tags: Object.keys(tags).length > 0 ? tags : undefined,
+        extra: isObjectRecord(extra) ? { ...extra } : undefined,
+        fingerprint: context.fingerprint,
+    });
+};

@@ -1,0 +1,1 @@
+I think I need to remove Chromatic from the PR checks for Renovate PRs

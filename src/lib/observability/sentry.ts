@@ -271,16 +271,17 @@ export const captureWarning = (
     context: CaptureUnexpectedErrorContext = {},
 ): void => {
     const tags = buildTags(undefined, context);
+    // A top-level object input always sanitizes to an object.
     const extra = sanitizeExtraValue(
         context.extra ?? {},
         0,
         new WeakSet<object>(),
-    );
+    ) as Record<string, unknown>;
 
     Sentry.captureMessage(message, {
         level: 'warning',
         tags: Object.keys(tags).length > 0 ? tags : undefined,
-        extra: isObjectRecord(extra) ? { ...extra } : undefined,
+        extra,
         fingerprint: context.fingerprint,
     });
 };

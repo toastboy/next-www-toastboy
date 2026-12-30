@@ -155,14 +155,14 @@ jobs:
                   head -n 50 /tmp/broken-annotations.txt
             - name: Upload linkinator report
               if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: linkinator-report
                   path: linkinator-report.json
                   retention-days: 30
             - name: Upload server log
               if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: next-start-log
                   path: /tmp/next-start.log

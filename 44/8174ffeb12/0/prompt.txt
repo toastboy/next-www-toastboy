@@ -1,0 +1,152 @@
+Image is building
+
+---
+
+<task-notification>
+<task-id>bixwq5uun</task-id>
+<tool-use-id>toolu_01ASgq9gkVSmPXc256kMpgBB</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/bixwq5uun.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the publish run to finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+Pushed
+
+---
+
+This will be a public site: no need for the Entra requirement in Cloudflare
+
+---
+
+Actually the best option for not allowing indexing would be a new part of the Cloudflare config, don't you think?
+
+---
+
+Yes
+
+---
+
+Which Cloudflare token needs editing?
+
+---
+
+[Image #8]
+
+---
+
+[Image #9]
+
+---
+
+Tell me exactly how to run the local plan
+
+---
+
+❯ export OP_SERVICE_ACCOUNT_TOKEN="REDACTED"
+[ERROR] 2026/12/31 18:35:57 could not read secret 'op://Homelab/k8s-homelab-terraform SA token/credential': could not get item Homelab/k8s-homelab-terraform SA token: "k8s-homelab-terraform SA token" isn't an item in the "Homelab" vault. Specify the item with its UUID, name, or domain.
+
+---
+
+<pasted_content id="e20a">
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+  - destroy
+
+Terraform will perform the following actions:
+
+  # cloudflare_ruleset.noindex[0] will be created
+  + resource "cloudflare_ruleset" "noindex" {
+      + description  = "X-Robots-Tag for hostnames marked noindex in kubernetes applications.yaml"
+      + id           = (known after apply)
+      + kind         = "zone"
+      + last_updated = (known after apply)
+      + name         = "k8s-homelab: noindex"
+      + phase        = "http_response_headers_transform"
+      + rules        = [
+          + {
+              + action            = "rewrite"
+              + action_parameters = {
+                  + headers = {
+                      + "X-Robots-Tag" = {
+                          + operation = "set"
+                          + value     = "noindex, nofollow"
+                        },
+                    }
+                }
+              + description       = "noindex, nofollow for applications.yaml entries with noindex: true"
+              + enabled           = true
+              + expression        = "http.host in {\"test-www.toastboy.co.uk\"}"
+              + id                = (known after apply)
+              + logging           = (known after apply)
+              + ref               = "noindex"
+            },
+        ]
+      + version      = (known after apply)
+      + zone_id      = "87bac12348fde35afe7fa6f3019dce52"
+    }
+
+  # module.tunnel.cloudflare_zero_trust_access_application.application["test-www"] will be destroyed
+  # (because key ["test-www"] is not in for_each map)
+  - resource "cloudflare_zero_trust_access_application" "application" {
+      - allowed_idps               = [
+          - "f47d965d-f5be-4b43-8863-47fb15d80b5b",
+        ] -> null
+      - app_launcher_visible       = true -> null
+      - aud                        = "42f49afd6884e6163e63a7dc3e53edf8c8347ed30456d613ab6f552c8a049c53" -> null
+      - auto_redirect_to_identity  = true -> null
+      - destinations               = [
+          - {
+              - type = "public" -> null
+              - uri  = "test-www.toastboy.co.uk" -> null
+            },
+        ] -> null
+      - domain                     = "test-www.toastboy.co.uk" -> null
+      - http_only_cookie_attribute = true -> null
+      - id                         = "811af55c-77c5-4ba4-931a-1b6c20f03d59" -> null
+      - name                       = "test-www" -> null
+      - policies                   = [
+          - {
+              - id         = "7671f6ba-56fa-4f33-9685-dd702553b4ba" -> null
+              - precedence = 1 -> null
+            },
+          - {
+              - id         = "d6e169d0-fccd-4dde-aaf9-1adffdbfbd31" -> null
+              - precedence = 2 -> null
+            },
+        ] -> null
+      - self_hosted_domains        = [
+          - "test-www.toastboy.co.uk",
+        ] -> null
+      - session_duration           = "24h" -> null
+      - type                       = "self_hosted" -> null
+      - zone_id                    = "87bac12348fde35afe7fa6f3019dce52" -> null
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+</pasted_content id="e20a">
+
+---
+
+Pushed
+
+---
+
+Yeees
+
+---
+
+Everything is committed
+
+---
+
+Let's mark it done and move on to the other tickets in the Epic
+
+---
+
+Yes, go ahead
+
+---
+
+Yes

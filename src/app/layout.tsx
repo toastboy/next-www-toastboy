@@ -16,6 +16,7 @@ import {
 
 import { Notifications } from '@mantine/notifications';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 
 import { CustomAppShell } from '@/components/CustomAppShell/CustomAppShell';
 import { getCurrentUser } from '@/lib/auth.server';
@@ -45,6 +46,9 @@ export default async function RootLayout({
     children: React.ReactNode;
 }) {
     const user = await getCurrentUser();
+    // Set per request by src/proxy.ts; the inline colour-scheme script needs it
+    // to run under the Content-Security-Policy.
+    const nonce = (await headers()).get('x-nonce') ?? undefined;
     const devMode = !(process.env.NODE_ENV === 'production' && !process.env.CI);
 
     return (
@@ -53,7 +57,10 @@ export default async function RootLayout({
             {...mantineHtmlProps}
         >
             <head>
-                <ColorSchemeScript defaultColorScheme="light" />
+                <ColorSchemeScript
+                    defaultColorScheme="light"
+                    nonce={nonce}
+                />
             </head>
             <body>
                 <MantineProvider

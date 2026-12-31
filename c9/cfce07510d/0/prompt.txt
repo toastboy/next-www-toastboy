@@ -1,0 +1,19 @@
+merged
+
+---
+
+<task-notification>
+<task-id>b9ci1sefv</task-id>
+<tool-use-id>toolu_01Kq75EuXsc2heqK7Nz3ejmA</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/b9ci1sefv.output</output-file>
+<status>failed</status>
+<summary>Background command "Check whether the PR merged and the Job was recreated" failed with exit code 128</summary>
+</task-notification>
+
+---
+
+The seed container is discarded once it's finished?
+
+---
+
+What I meant was will the job's memory consumption be transient?

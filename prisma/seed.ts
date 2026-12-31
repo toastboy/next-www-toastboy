@@ -52,12 +52,13 @@ async function downloadAndParseJson(
 // Rows per INSERT, to stay within MariaDB's max_allowed_packet limit.
 const CHUNK_SIZE = 500;
 
-// INSERTs per transaction. Prisma prepares every operation in a transaction
-// up front, and a large table (PlayerRecord: ~177k rows x 22 columns) as one
-// transaction needed more than 1 GB of heap. Tables are therefore loaded in
-// several transactions: not atomic per table, which is fine for a seed that
-// wipes everything first and can simply be rerun.
-const CHUNKS_PER_TRANSACTION = 5;
+// Chunks are inserted one after another, not in a $transaction. Memory run
+// through a long-lived client's $transaction is retained until the client
+// disconnects (measured: ~13 KB per row, never released), so PlayerRecord
+// (~177k rows x 22 columns) ran out of a 1 GB heap about 40% of the way
+// through; plain sequential inserts peak under 500 MB. The cost is that a
+// table isn't loaded atomically, which is fine for a seed that wipes
+// everything first and can simply be rerun.
 
 async function seedTable(
     containerClient: ContainerClient,
@@ -77,18 +78,8 @@ async function seedTable(
         );
     }
     const dataItems: unknown[] = parsed;
-    const itemsPerTransaction = CHUNK_SIZE * CHUNKS_PER_TRANSACTION;
-    for (let i = 0; i < dataItems.length; i += itemsPerTransaction) {
-        const chunks: Prisma.PrismaPromise<Prisma.BatchPayload>[] = [];
-        const end = Math.min(i + itemsPerTransaction, dataItems.length);
-        for (let j = i; j < end; j += CHUNK_SIZE) {
-            chunks.push(
-                model.createMany({
-                    data: dataItems.slice(j, Math.min(j + CHUNK_SIZE, end)),
-                }),
-            );
-        }
-        await prisma.$transaction(chunks, { timeout: 120_000 });
+    for (let i = 0; i < dataItems.length; i += CHUNK_SIZE) {
+        await model.createMany({ data: dataItems.slice(i, i + CHUNK_SIZE) });
     }
     console.log(`Complete:  ${fileName}`);
 }

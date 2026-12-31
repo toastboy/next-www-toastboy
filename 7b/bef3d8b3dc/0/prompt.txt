@@ -1,0 +1,129 @@
+Let's start work on SYS-677
+
+---
+
+Two things: I have 3 of these warnings: "Warning: No CPU limit specified for this container - this could starve other processes" and I want the URL to be "https://next-www.toastboy.co.uk/" - once it's replaced the existing site it will be "https://www.toastboy.co.uk/"
+
+---
+
+OK, I forgot about the naming rule. Then the URL should be "https://test-www.toastboy.co.uk/"
+
+---
+
+What exactly are my next steps?
+
+---
+
+Yes let's start as we mean to go on, and use the digest for mariadb
+
+---
+
+Wait, I don't want multiple copies of the next-www-toastboy secrets. An alternative would be to allow the cluster deployment to have access to the next-www-toastboy vault, wouldn't it?
+
+---
+
+Or I could separate build/development secrets from deployment ones and move the latter ones into the homelab vault (rather than copy)
+
+---
+
+Go ahead and grep where each secret is used.
+
+---
+
+Is there much harm in sharing BETTER_AUTH_SECRET and CRON_SECRET?
+
+---
+
+Yes, with the sensitive values coming from the homelab vault with names making it clear they're for the toastboy website
+
+---
+
+I guess I can retire the unused next-www-toastboy one too? [Image #1] What name do you suggest for the new one?
+
+---
+
+Looks like you can rename them but not change their scope
+
+---
+
+[Image #2]
+
+---
+
+There's both Homelab and k8s-homelab vaults
+
+---
+
+Suggests that k8s-homelab should be called k8s-homelab-terraform
+
+---
+
+Make a new ticket for that rename and I'll do it later
+
+---
+
+[Image #3]
+
+---
+
+Saved. What's onepassword-service-account-token?
+
+---
+
+[Image #4]
+
+---
+
+[Image #5]
+
+---
+
+What generator settings for the new passwords?
+
+---
+
+What kind of items should they be?
+
+---
+
+Yes - there's a switch for whether to use the test mail sink instead of sending mail for real: re-use that.
+
+---
+
+Yes but I expect it not to find anything
+
+---
+
+Isn't the auth app managed by Terraform ?
+
+---
+
+I think the Google auth should also be managed by Terraform, even though that's more work.
+
+---
+
+There's no way to manage google apps using IaC?
+
+---
+
+Talk me through the manual change
+
+---
+
+Where do I look in the HCP Console?
+
+---
+
+Typo! GCP Console.
+
+---
+
+Where ? [Image #6]
+
+---
+
+[Image #7]
+
+---
+
+Done

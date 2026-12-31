@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "7bbef3d8b3dc",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 44,
+  "files_touched": [
+    "terraform/variables.tf"
+  ],
+  "sessions": [
+    {
+      "metadata": "/7b/bef3d8b3dc/0/metadata.json",
+      "transcript": "/7b/bef3d8b3dc/0/full.jsonl",
+      "compact_transcript": "/7b/bef3d8b3dc/0/transcript.jsonl",
+      "content_hash": "/7b/bef3d8b3dc/0/content_hash.txt",
+      "prompt": "/7b/bef3d8b3dc/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 238,
+    "cache_creation_tokens": 554503,
+    "cache_read_tokens": 19489755,
+    "output_tokens": 67550,
+    "api_call_count": 108
+  },
+  "redaction": {
+    "replacements": 74,
+    "layers": {
+      "betterleaks": 10,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 28,
+      "credentialed_uri": 17,
+      "entropy": 23,
+      "key_context": 0,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  }
+}

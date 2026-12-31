@@ -19,6 +19,12 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 FROM deps AS builder
+# Not at /: Next.js finds proxy.ts by stripping the project directory from each
+# file's path, and with a project directory of "/" that leaves "src/proxy.ts"
+# with no leading slash, so it is not recognised and the proxy silently never
+# runs (no /_middleware in functions-config-manifest.json).
+WORKDIR /app
+COPY --from=deps /node_modules ./node_modules
 COPY . .
 ARG DATABASE_URL
 ARG AZURE_TENANT_ID
@@ -89,15 +95,15 @@ ENV NODE_ENV=production \
     PORT=3000
 
 COPY --from=prod-deps --chown=65532:65532 /node_modules ./node_modules
-COPY --from=builder --chown=65532:65532 /package.json ./package.json
-COPY --from=builder --chown=65532:65532 /package-lock.json ./package-lock.json
-COPY --from=builder --chown=65532:65532 /next.config.mjs ./next.config.mjs
-COPY --from=builder --chown=65532:65532 /public ./public
-COPY --from=builder --chown=65532:65532 /.next ./.next
-COPY --from=builder --chown=65532:65532 /prisma ./prisma
-COPY --from=builder --chown=65532:65532 /prisma.config.ts ./prisma.config.ts
-COPY --from=builder --chown=65532:65532 /sentry.edge.config.ts ./sentry.edge.config.ts
-COPY --from=builder --chown=65532:65532 /sentry.server.config.ts ./sentry.server.config.ts
+COPY --from=builder --chown=65532:65532 /app/package.json ./package.json
+COPY --from=builder --chown=65532:65532 /app/package-lock.json ./package-lock.json
+COPY --from=builder --chown=65532:65532 /app/next.config.mjs ./next.config.mjs
+COPY --from=builder --chown=65532:65532 /app/public ./public
+COPY --from=builder --chown=65532:65532 /app/.next ./.next
+COPY --from=builder --chown=65532:65532 /app/prisma ./prisma
+COPY --from=builder --chown=65532:65532 /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder --chown=65532:65532 /app/sentry.edge.config.ts ./sentry.edge.config.ts
+COPY --from=builder --chown=65532:65532 /app/sentry.server.config.ts ./sentry.server.config.ts
 
 EXPOSE 3000
 

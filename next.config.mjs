@@ -12,6 +12,7 @@ const withMDX = createMDX({
 const nextConfig = {
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
     reactStrictMode: true,
+    poweredByHeader: false,
     ...(process.env.ALLOWED_DEV_ORIGINS && {
         allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS.split(',').map((s) =>
             s.trim(),

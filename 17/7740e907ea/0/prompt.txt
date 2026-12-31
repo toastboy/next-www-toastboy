@@ -1,0 +1,59 @@
+Merged - wait for the build
+
+---
+
+<task-notification>
+<task-id>bg2dwmojb</task-id>
+<tool-use-id>toolu_018VBtsotk21exmYduwBTRtZ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/bg2dwmojb.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the publish run to finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+Pushed. WHile we wait - why can't I merge this PR? https://github.com/toastboy/k8s-homelab/pull/23
+
+---
+
+Automatic rebases have been disabled on this pull request as it has been open for over 30 days.
+
+---
+
+OK back to the main job.
+
+---
+
+<task-notification>
+<task-id>b6hmtbc27</task-id>
+<tool-use-id>toolu_01UUSRz1bZPKYy1BNn15tQaV</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/b6hmtbc27.output</output-file>
+<status>completed</status>
+<summary>Background command "Build the Dockerfile builder stage locally to reproduce the CI build" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bq5o2lijl</task-id>
+<tool-use-id>toolu_019tNTVZ5ZoquEiXeR8SquBd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/bq5o2lijl.output</output-file>
+<status>completed</status>
+<summary>Background command "Apply the WORKDIR fix and rebuild the builder stage" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+Here is a note offered by a side agent:
+
+> Heads up · The main agent's new nonce-based security policy is deployed, but the live site isn't sending it, so the rollout can't be tested yet.
+> 
+> **The new security policy isn't reaching the site**
+> * The main agent added a **Content-Security-Policy**, a browser rule listing which scripts and resources a page may load. We set it to **report-only** first, so it logs problems without blocking anything.
+> * The new version is running on the test site, but neither the public URL nor the pod directly sends the policy header. The page scripts also carry no per-request **nonce** (a one-time tag that marks scripts as trusted).
+> * So the plan to click through the site and read the console for violations would show nothing. It would look clean when really nothing is being checked.
+> * Don't treat a quiet console as a pass. **Wait for the main agent to explain why the header is missing** and confirm it appears before moving on to enforcing it.
+
+---
+
+Commit and push

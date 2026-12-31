@@ -1,0 +1,73 @@
+<task-notification>
+<task-id>bccitbx6o</task-id>
+<tool-use-id>toolu_01KyQjujZcYTb1qMi9HFGFp3</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/bccitbx6o.output</output-file>
+<status>completed</status>
+<summary>Background command "Find the publish run for the new commit and wait on it" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b8nwfjeg9</task-id>
+<tool-use-id>toolu_01RZP9YhZ2yZWK7KQrjq5ed6</tool-use-id>
+<output-file>/private/tmp/claude-501/-Volumes-Development-next-www-toastboy/9b047490-ccea-4cd8-9269-d782004578b3/tasks/b8nwfjeg9.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the publish run to complete" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<pasted_content id="e20a">
+  Initializing the backend...
+  
+  Successfully configured the backend "azurerm"! Terraform will automatically
+  use this backend unless the backend configuration changes.
+  
+  Initializing modules...
+  - tunnel in modules/tunnel
+  - goose_tunnel in modules/tunnel
+  
+  Initializing provider plugins...
+  - terraform.io/builtin/terraform is built in to Terraform
+  - Reusing version 5.10.0 of hashicorp/azurerm from the dependency lock file
+  - Reusing version 5.28.1 of cloudflare/cloudflare from the dependency lock file
+  - Reusing version 3.3.1 of 1password/onepassword from the dependency lock file
+  - Reusing version 4.4.2 of hashicorp/tls from the dependency lock file
+  - Reusing version 0.14.2 of hashicorp/time from the dependency lock file
+  - Installing cloudflare/cloudflare v5.28.1...
+  - Installed cloudflare/cloudflare v5.28.1 (self-signed, key ID C76001609EE3B136)
+  - Installing 1password/onepassword v3.3.1...
+  - Installed 1password/onepassword v3.3.1 (signed by a HashiCorp partner, key ID 6681876AE08DC4BF)
+  - Installing hashicorp/tls v4.4.2...
+  - Installed hashicorp/tls v4.4.2 (signed by HashiCorp)
+  - Installing hashicorp/time v0.14.2...
+  - Installed hashicorp/time v0.14.2 (signed by HashiCorp)
+  Partner and community providers are signed by their developers.
+  If you'd like to know more about provider signing, you can read about it here:
+  https://developer.hashicorp.com/terraform/cli/plugins/signing
+  ╷
+  │ Error: Failed to query available provider packages
+  │ 
+  │ Could not retrieve the list of available versions for provider
+  │ hashicorp/azurerm: locked provider registry.terraform.io/hashicorp/azurerm
+  │ 5.10.0 does not match configured version constraint ~> 5.16.0; must use
+  │ terraform init -upgrade to allow selection of new versions
+  │ 
+  │ To see which modules are currently depending on hashicorp/azurerm and what
+  │ versions are specified, run the following command:
+  │     terraform providers
+  ╵
+</pasted_content id="e20a">
+
+---
+
+Commit and push using the same ticket number
+
+---
+
+Now up to date. Start checking the deployment
+
+---
+
+COmmit and push straight to main. The PRs are already sorted.

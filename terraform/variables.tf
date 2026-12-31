@@ -19,6 +19,8 @@ variable "auth_redirect_uris" {
   description = "OAuth2 redirect URIs for Better Auth Microsoft social login (e.g. production + localhost)"
   default = [
     "http://localhost:3000/api/auth/callback/microsoft",
+    "https://test-www.toastboy.co.uk/api/auth/callback/microsoft",
+    "https://www.toastboy.co.uk/api/auth/callback/microsoft",
   ]
 }
 

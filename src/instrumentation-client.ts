@@ -3,12 +3,18 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from '@sentry/nextjs';
+import { config as zodConfig } from 'zod';
 
 import {
     DEFAULT_SENTRY_IGNORE_ERRORS,
     resolveSentrySampleRate,
     scrubSentryEvent,
 } from '@/lib/observability/sentryConfig';
+
+// Zod would otherwise probe `new Function()` to enable its JIT fast path; our
+// Content-Security-Policy forbids eval, so skip the probe and the violation it
+// would log on every page load (SYS-582). Validation results are identical.
+zodConfig({ jitless: true });
 
 /**
  * Trace sample rate used for browser transactions.

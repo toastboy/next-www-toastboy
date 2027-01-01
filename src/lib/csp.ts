@@ -19,6 +19,8 @@ export function buildCsp(nonce: string, isDev: boolean): string {
         // in a blob: worker.
         `connect-src 'self'`,
         `worker-src 'self' blob:`,
+        // The venue map on the info page is a Google Maps embed.
+        `frame-src https://www.google.com/maps/embed`,
         `object-src 'none'`,
         `base-uri 'self'`,
         // Does not fall back to default-src. Sign-in goes through fetch and

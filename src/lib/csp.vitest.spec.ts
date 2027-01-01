@@ -24,6 +24,13 @@ describe('buildCsp', () => {
         expect(csp).toContain(`base-uri 'self'`);
     });
 
+    it('lets only the Google Maps embed be framed', () => {
+        const csp = buildCsp('abc123', false);
+
+        expect(csp).toContain(`frame-src https://www.google.com/maps/embed;`);
+        expect(csp).not.toMatch(/frame-src[^;]*'self'/);
+    });
+
     it('restricts form submissions to the same origin', () => {
         expect(buildCsp('abc123', false)).toContain(`form-action 'self'`);
         expect(buildCsp('abc123', true)).toContain(`form-action 'self'`);

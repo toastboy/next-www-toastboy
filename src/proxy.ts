@@ -3,11 +3,6 @@ import { NextResponse } from 'next/server';
 
 import { buildCsp } from '@/lib/csp';
 
-// Report-only while it is checked against the live site (SYS-582): violations
-// show in the browser console but nothing is blocked. Rename to
-// Content-Security-Policy once clean.
-const CSP_RESPONSE_HEADER = 'Content-Security-Policy-Report-Only';
-
 export function proxy(request: NextRequest) {
     const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
     const csp = buildCsp(nonce, process.env.NODE_ENV !== 'production');
@@ -16,13 +11,13 @@ export function proxy(request: NextRequest) {
     requestHeaders.set('x-pathname', request.nextUrl.pathname);
     requestHeaders.set('x-nonce', nonce);
     // Next.js reads the nonce from the request's CSP header to apply it to its
-    // own scripts, even though the response header is report-only for now.
+    // own scripts.
     requestHeaders.set('Content-Security-Policy', csp);
 
     const response = NextResponse.next({
         request: { headers: requestHeaders },
     });
-    response.headers.set(CSP_RESPONSE_HEADER, csp);
+    response.headers.set('Content-Security-Policy', csp);
 
     return response;
 }

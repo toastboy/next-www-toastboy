@@ -21,6 +21,9 @@ export function buildCsp(nonce: string, isDev: boolean): string {
         `worker-src 'self' blob:`,
         `object-src 'none'`,
         `base-uri 'self'`,
+        // Does not fall back to default-src. Sign-in goes through fetch and
+        // navigation, not form posts, so 'self' is enough.
+        `form-action 'self'`,
         `frame-ancestors 'none'`,
     ].join('; ');
 }

@@ -23,4 +23,9 @@ describe('buildCsp', () => {
         expect(csp).toContain(`frame-ancestors 'none'`);
         expect(csp).toContain(`base-uri 'self'`);
     });
+
+    it('restricts form submissions to the same origin', () => {
+        expect(buildCsp('abc123', false)).toContain(`form-action 'self'`);
+        expect(buildCsp('abc123', true)).toContain(`form-action 'self'`);
+    });
 });

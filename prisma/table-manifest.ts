@@ -4,6 +4,9 @@ export interface TableEntry {
     fileName: string;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- pragmatic: Prisma delegate types resist a safe common supertype
     getModel: (client: PrismaClient) => any;
+    // Columns that older snapshots still carry but the schema no longer has;
+    // Prisma rejects unknown fields, so the seeder drops them on import.
+    omitFields?: string[];
 }
 
 // FK-safe insert order. Reverse for a safe delete order.
@@ -28,6 +31,12 @@ export const GAME_DATA_TABLES: TableEntry[] = [
 // Auth tables in insert order. Reverse for a safe delete order.
 export const AUTH_TABLES: TableEntry[] = [
     { fileName: 'user.json', getModel: (c) => c.user },
-    { fileName: 'account.json', getModel: (c) => c.account },
+    {
+        fileName: 'account.json',
+        getModel: (c) => c.account,
+        // Snapshots exported while the table had Better Auth 1.7.0-1.7.2's
+        // `issuer` column (SYS-763).
+        omitFields: ['issuer'],
+    },
     { fileName: 'verification.json', getModel: (c) => c.verification },
 ];

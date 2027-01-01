@@ -69,6 +69,7 @@ async function seedTable(
             data: any[];
         }) => Prisma.PrismaPromise<Prisma.BatchPayload>;
     },
+    omitFields: string[] = [],
 ): Promise<void> {
     console.log(`Starting: ${fileName}`);
     const parsed = await downloadAndParseJson(containerClient, fileName);
@@ -77,7 +78,16 @@ async function seedTable(
             `Expected ${fileName} to contain a JSON array, got ${typeof parsed}`,
         );
     }
-    const dataItems: unknown[] = parsed;
+    const dataItems: unknown[] =
+        omitFields.length === 0
+            ? parsed
+            : parsed.map((item: Record<string, unknown>) =>
+                  Object.fromEntries(
+                      Object.entries(item).filter(
+                          ([key]) => !omitFields.includes(key),
+                      ),
+                  ),
+              );
     for (let i = 0; i < dataItems.length; i += CHUNK_SIZE) {
         await model.createMany({ data: dataItems.slice(i, i + CHUNK_SIZE) });
     }
@@ -131,8 +141,13 @@ async function main() {
     for (const { getModel } of [...AUTH_TABLES].reverse()) {
         await getModel(prisma).deleteMany();
     }
-    for (const { fileName, getModel } of AUTH_TABLES) {
-        await seedTable(containerClient, fileName, getModel(prisma));
+    for (const { fileName, getModel, omitFields } of AUTH_TABLES) {
+        await seedTable(
+            containerClient,
+            fileName,
+            getModel(prisma),
+            omitFields,
+        );
     }
 
     // Always keep the site owner as admin, linked to their player record,

@@ -138,6 +138,12 @@ jobs:
                   fi
             - name: Build Next.js app
               run: npm run build
+            - name: Auth integration tests (real Better Auth, real database)
+              # Runs once, not per browser: it has no browser in it, and only
+              # needs the database and the generated Prisma client that the
+              # build step above produced (SYS-763).
+              if: matrix.project == 'chromium'
+              run: npm run test:auth:integration
             - name: Install Playwright Browser (${{ matrix.browser }})
               run: npx playwright install --with-deps ${{ matrix.browser }}
             - name: Run Playwright tests (${{ matrix.project }})

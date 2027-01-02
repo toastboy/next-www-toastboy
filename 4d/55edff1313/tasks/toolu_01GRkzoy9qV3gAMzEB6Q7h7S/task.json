@@ -1,0 +1,19 @@
+{
+  "tool_use_id": "toolu_01GRkzoy9qV3gAMzEB6Q7h7S",
+  "agent_id": "a75eba936b5a1a993",
+  "subagent_type": "web-fetch",
+  "task_description": "Read Better Auth 1.7 upgrade guide",
+  "files": [
+    "src/lib/csp.ts",
+    "src/lib/csp.vitest.spec.ts"
+  ],
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 23572,
+    "cache_read_tokens": 4661,
+    "output_tokens": 3927,
+    "api_call_count": 2
+  },
+  "started_at": "2027-01-01T10:50:12.636891Z",
+  "completed_at": "2027-01-01T10:50:12.637837Z"
+}

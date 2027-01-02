@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "4d55edff1313",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 59,
+  "files_touched": [
+    "src/services/PlayerRecord/PlayerRecord.ts",
+    "src/services/PlayerRecord/PlayerRecord.vitest.spec.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/4d/55edff1313/0/metadata.json",
+      "transcript": "/4d/55edff1313/0/full.jsonl",
+      "compact_transcript": "/4d/55edff1313/0/transcript.jsonl",
+      "content_hash": "/4d/55edff1313/0/content_hash.txt",
+      "prompt": "/4d/55edff1313/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 628,
+    "cache_creation_tokens": 548339,
+    "cache_read_tokens": 57907003,
+    "output_tokens": 145665,
+    "api_call_count": 310,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 23572,
+      "cache_read_tokens": 4661,
+      "output_tokens": 3927,
+      "api_call_count": 2
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 2266,
+    "layers": {
+      "betterleaks": 86,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 66,
+      "credentialed_uri": 59,
+      "entropy": 2086,
+      "key_context": 0,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  }
+}

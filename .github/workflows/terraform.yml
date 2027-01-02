@@ -127,7 +127,7 @@ jobs:
             - name: Get Terraform Outputs
               if: github.event_name == 'push' && github.ref == 'refs/heads/main'
               id: tf_output
-              uses: dflook/terraform-output@7a31b6d99dcf378eed851cb6728aeae6c80eed45 # v3
+              uses: dflook/terraform-output@7a31b6d99dcf378eed851cb6728aeae6c80eed45 # v3.1.3
               with:
                   path: terraform
 

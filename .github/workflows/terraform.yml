@@ -75,7 +75,7 @@ jobs:
                   TF_VAR_azure_client_secret: "op://next-www-toastboy/Terraform/credential"
 
             - name: Terraform Plan
-              uses: dflook/terraform-plan@1e2a8dd8248b37bf7464e972667d3df2e330ab96 # v3
+              uses: dflook/terraform-plan@a96e6b967241380e532d9059f275b87a1a4060cb # v3
               with:
                   path: terraform
 

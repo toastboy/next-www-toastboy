@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "bb69520f51ba",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 4,
+  "files_touched": [
+    ".github/workflows/publish-seeded-db-image.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/bb/69520f51ba/0/metadata.json",
+      "transcript": "/bb/69520f51ba/0/full.jsonl",
+      "compact_transcript": "/bb/69520f51ba/0/transcript.jsonl",
+      "content_hash": "/bb/69520f51ba/0/content_hash.txt",
+      "prompt": "/bb/69520f51ba/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 34,
+    "cache_creation_tokens": 110541,
+    "cache_read_tokens": 1267341,
+    "output_tokens": 6707,
+    "api_call_count": 16
+  },
+  "redaction": {
+    "replacements": 2699,
+    "layers": {
+      "betterleaks": 126,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 72,
+      "credentialed_uri": 95,
+      "entropy": 2473,
+      "key_context": 0,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -131,6 +131,18 @@ describe('PlayerRecordService', () => {
     });
 
     describe('getAllYears', () => {
+        it('should only count game days that have been played, not scheduled ones', async () => {
+            (prisma.gameDay.groupBy as Mock).mockResolvedValue([]);
+
+            await playerRecordService.getAllYears({});
+
+            expect(prisma.gameDay.groupBy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { status: { in: ['AWin', 'BWin', 'Draw'] } },
+                }),
+            );
+        });
+
         it('should retrieve the correct years', async () => {
             (prisma.gameDay.groupBy as Mock).mockResolvedValue([
                 {

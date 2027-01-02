@@ -20,6 +20,9 @@ import {
     PlayerRecordWriteInputSchema,
 } from '@/types/PlayerRecordStrictSchema';
 
+/** Statuses of a game day that has been played and has a result. */
+const PLAYED_STATUSES: GameDayStatus[] = ['AWin', 'BWin', 'Draw'];
+
 class PlayerRecordService {
     /**
      * Retrieves a PlayerRecord for the given Player ID, year and PlayerRecord ID.
@@ -78,6 +81,10 @@ class PlayerRecordService {
      * Retrieves a list of distinct years from player records, filtered and
      * sorted according to the provided options.
      *
+     * Only years with at least one game played (a win or a draw recorded) are
+     * included, so a new year whose game days are all still scheduled does not
+     * appear until its first game has a result.
+     *
      * This method optimizes the retrieval of years by leveraging season enders
      * and filtering records accordingly. It can return only completed seasons
      * or all seasons up to the current date, and allows sorting by most recent
@@ -100,7 +107,7 @@ class PlayerRecordService {
         let lastGamesEachYear = await prisma.gameDay.groupBy({
             by: ['year'],
             where: {
-                status: { not: 'NoGame' },
+                status: { in: PLAYED_STATUSES },
             },
             _max: {
                 id: true,

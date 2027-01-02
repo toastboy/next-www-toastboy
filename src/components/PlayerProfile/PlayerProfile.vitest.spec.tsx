@@ -159,6 +159,29 @@ describe('PlayerProfile', () => {
             ).not.toBeInTheDocument();
         });
 
+        it('links the arrows to the neighbours without a year, as they may not have played in it', () => {
+            render(
+                <Wrapper>
+                    <PlayerProfile
+                        {...baseProps}
+                        prevPlayer={prevPlayer}
+                        nextPlayer={nextPlayer}
+                    />
+                </Wrapper>,
+            );
+
+            const arrows = screen.getAllByText(
+                (content) =>
+                    content.startsWith('PlayerLink:') &&
+                    content.includes('-arrow"'),
+            );
+
+            expect(arrows).toHaveLength(2);
+            arrows.forEach((arrow) => {
+                expect(arrow.textContent).toContain('"year":0');
+            });
+        });
+
         it('renders the prev placeholder when prevPlayer is null', () => {
             render(
                 <Wrapper>

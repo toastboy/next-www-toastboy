@@ -81,7 +81,7 @@ export const PlayerProfile = ({
                         {prevPlayer ? (
                             <PlayerLink
                                 player={prevPlayer}
-                                year={year}
+                                year={0}
                                 format="left-arrow"
                             />
                         ) : (
@@ -111,7 +111,7 @@ export const PlayerProfile = ({
                         {nextPlayer ? (
                             <PlayerLink
                                 player={nextPlayer}
-                                year={year}
+                                year={0}
                                 format="right-arrow"
                             />
                         ) : (
